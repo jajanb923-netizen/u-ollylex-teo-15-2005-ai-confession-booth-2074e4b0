@@ -44,11 +44,20 @@ def gate_ok(text):
     if not text.strip():
         return "entry is empty or only whitespace"
     if len(text) > MAX_CHARS:
-        return "entry is %d chars, over the 200-char limit" % len(text)
+        return "entry is %d chars, over the %d-char limit" % (len(text), MAX_CHARS)
+    if "\n" in text or "\r" in text:
+        return "entry contains a newline; it must be a single line"
     if text.count(".") != 1 or not text.endswith("."):
-        return "entry is not exactly one sentence"
-    if any(mark in text for mark in "!?"):
-        return "entry carries an extra sentence break"
+        return (
+            "entry is not exactly one sentence: found %d period(s), "
+            "and it %s end with a period"
+            % (text.count("."), "does" if text.endswith(".") else "does not")
+        )
+    extra = [mark for mark in "?" if mark in text] + [
+        mark for mark in "!" if mark in text
+    ]
+    if extra:
+        return "entry carries extra sentence break(s): %s" % ", ".join(extra)
     text.encode("utf-8")  # raises UnicodeEncodeError on invalid text
     return None
 
